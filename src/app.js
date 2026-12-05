@@ -17,7 +17,7 @@ const DEFAULTS = {
   wfWidth: 0.8, wfHeight: 0.22, wfY: 0.5, wfThickness: 8, wfBars: 48, wfGlow: 0.3, wfSmooth: 0.55, wfPulse: true,
   partOn: false, partMode: 'radial', partColor: '#ffffff', partCount: 90, partSize: 4, partSpeed: 0.5, partReact: true,
   textOn: true, title: '', artist: '', textColor: '#ffffff', textPos: 'bl',
-  fps: 30, res: 1080, clipStart: 0, clipEnd: 0, activePreset: '',
+  fps: 30, res: 1080, clipStart: 0, clipLen: 0, activePreset: '',
 };
 let S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem('wavr3') || '{}')); } catch (e) {}
@@ -87,8 +87,6 @@ const SCHEMA = [
   ['Export', [
     { t: 'chips', k: 'fps', opts: [[30, '30 fps'], [60, '60 fps']] },
     { t: 'chips', k: 'res', opts: [[720, '720p'], [1080, '1080p']] },
-    { t: 'num', k: 'clipStart', l: 'Début (secondes)', adv: 1 },
-    { t: 'num', k: 'clipEnd', l: 'Fin (0 = jusqu\'au bout)', adv: 1 },
   ]],
 ];
 
@@ -192,7 +190,7 @@ function buildPanel() {
   updateVisibility();
 }
 /* ====================== MES PRESETS ====================== */
-const NOT_IN_PRESET = ['mode', 'title', 'artist', 'clipStart', 'clipEnd', 'activePreset'];
+const NOT_IN_PRESET = ['mode', 'title', 'artist', 'clipStart', 'clipLen', 'activePreset'];
 let MY = {}, editPresets = false;
 try { MY = JSON.parse(localStorage.getItem('wavr-presets') || '{}') || {}; } catch (e) {}
 function saveMy() { try { localStorage.setItem('wavr-presets', JSON.stringify(MY)); } catch (e) {} }
@@ -274,8 +272,8 @@ async function loadFile(file) {
     const base = file.name.replace(/\.[^.]+$/, '');
     let artist = '', title = base;
     const m = base.split(/\s+-\s+/); if (m.length >= 2) { artist = m[0]; title = m.slice(1).join(' - '); }
-    S.title = title; S.artist = artist; save(); buildPanel();
-    updateMeta();
+    S.title = title; S.artist = artist; computePeaks(); S.clipStart = bestStart(S.clipLen); save(); buildPanel();
+    updateMeta(); buildClipChips(); $('#clip').classList.remove('hidden');
   } catch (e) {
     $('#pTitle').textContent = 'Fichier non lisible'; $('#pArtist').textContent = 'Essaie un MP3, WAV, M4A ou FLAC';
   }
@@ -288,6 +286,7 @@ function play() {
   if (!AU.buf) { $('#file').click(); return; }
   ensureCtx(); AU.ctx.resume();
   if (AU.offset >= AU.dur - 0.05) AU.offset = 0;
+  if (S.clipLen) { const [a, b] = clipRange(); if (AU.offset < a || AU.offset >= b - 0.05) AU.offset = a; }
   const src = AU.ctx.createBufferSource(); src.buffer = AU.buf; src.connect(AU.gain);
   src.start(0, AU.offset); AU.startAt = AU.ctx.currentTime - AU.offset; AU.src = src; AU.playing = true;
   src.onended = () => { if (AU.src === src && AU.playing) { AU.offset = AU.dur; AU.playing = false; setPlayIcon(); } };
@@ -612,12 +611,96 @@ function loop(now) {
     const A = AU.buf ? anPrev.run(AU.mono, AU.sr, t, dt, Math.round(S.wfBars), S.wfSmooth) : anPrev.demo(now / 1000, Math.round(S.wfBars));
     render(pctx, pc.width, pc.height, A, scPrev, dt);
     if ((frameN++ & 3) === 0) actx.drawImage(pc, 0, 0, 48, 48);
+    if (AU.buf && AU.playing && S.clipLen) { const [a, b] = clipRange(); if (t >= b - 0.02) seek(a); }
+    if (AU.buf) drawClip(t);
     if (AU.buf && !scrubbing) {
       const sc = $('#scrub'); sc.value = Math.round(t / AU.dur * 1000); sc.style.setProperty('--p', (t / AU.dur * 100) + '%');
       $('#tCur').textContent = fmt(t); $('#tDur').textContent = '-' + fmt(AU.dur - t);
     }
   }
   requestAnimationFrame(loop);
+}
+
+/* ====================== PASSAGE (façon story Insta) ====================== */
+const CLIP_OPTS = [[0, 'Tout'], [15, '15 s'], [30, '30 s'], [60, '60 s'], [90, '90 s']];
+let peaks = null;
+function computePeaks() {
+  const n = 300, m = AU.mono, step = Math.max(1, Math.floor(m.length / n)); peaks = new Float32Array(n); let mx = 1e-6;
+  for (let i = 0; i < n; i++) { let p = 0; for (let j = i * step; j < (i + 1) * step && j < m.length; j += 8) { const a = Math.abs(m[j]); if (a > p) p = a; } peaks[i] = p; if (p > mx) mx = p; }
+  for (let i = 0; i < n; i++) peaks[i] /= mx;
+}
+function bestStart(len) { // choisit automatiquement le passage le plus intense
+  if (!peaks || !len || len >= AU.dur) return 0;
+  const n = peaks.length, w = Math.max(1, Math.round(len / AU.dur * n)); let sum = 0, best = 0, bi = 0;
+  for (let i = 0; i < n; i++) { sum += peaks[i] * peaks[i]; if (i >= w) sum -= peaks[i - w] ** 2; if (i >= w - 1 && sum > best) { best = sum; bi = i - w + 1; } }
+  return bi / n * AU.dur;
+}
+function clipRange() {
+  if (!AU.buf || !S.clipLen || S.clipLen >= AU.dur) return [0, AU.dur];
+  const a = Math.min(Math.max(0, S.clipStart || 0), AU.dur - S.clipLen); return [a, a + S.clipLen];
+}
+function buildClipChips() {
+  const c = $('#clipChips'); c.innerHTML = '';
+  for (const [v, lab] of CLIP_OPTS) {
+    const b = document.createElement('button'); b.className = 'chip' + (S.clipLen === v ? ' on' : ''); b.textContent = lab;
+    b.onclick = () => {
+      const [a0, b0] = clipRange(), mid = (a0 + b0) / 2;
+      S.clipLen = v; S.clipStart = v ? Math.max(0, mid - v / 2) : 0; save(); buildClipChips();
+      if (AU.playing) seek(clipRange()[0]); else AU.offset = clipRange()[0];
+    };
+    c.appendChild(b);
+  }
+}
+const clipCv = $('#clipCv'), clipX = clipCv.getContext('2d');
+function drawClip(t) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(clipCv.clientWidth * dpr), H = Math.round(clipCv.clientHeight * dpr);
+  if (!W || !H) return;
+  if (clipCv.width !== W || clipCv.height !== H) { clipCv.width = W; clipCv.height = H; }
+  const x = clipX; x.clearRect(0, 0, W, H);
+  const [a, b] = clipRange(), xa = a / AU.dur * W, xb = b / AU.dur * W, n = peaks.length, bw = W / n;
+  for (let i = 0; i < n; i++) {
+    const h = Math.max(2 * dpr, peaks[i] * (H - 14 * dpr)), px = i * bw, inSel = px + bw / 2 >= xa && px + bw / 2 <= xb;
+    x.fillStyle = inSel ? '#fff' : 'rgba(255,255,255,.28)';
+    x.fillRect(px + bw * 0.2, (H - h) / 2, Math.max(1, bw * 0.6), h);
+  }
+  if (S.clipLen) {
+    x.strokeStyle = '#fff'; x.lineWidth = 2.5 * dpr; x.beginPath(); x.roundRect(xa + dpr, dpr * 1.5, xb - xa - 2 * dpr, H - 3 * dpr, 8 * dpr); x.stroke();
+  }
+  const ph = t / AU.dur * W; x.fillStyle = '#fa2d48'; x.fillRect(ph - dpr, 0, 2 * dpr, H);
+  $('#clipT').textContent = S.clipLen ? `${fmt(a)} – ${fmt(b)}  ·  glisse pour choisir le passage` : `Chanson entière · ${fmt(AU.dur)}`;
+}
+(() => {
+  let drag = null;
+  const tAt = e => { const r = clipCv.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * AU.dur; };
+  clipCv.addEventListener('pointerdown', e => {
+    if (!AU.buf) return; clipCv.setPointerCapture(e.pointerId);
+    const t = tAt(e), [a, b] = clipRange();
+    if (!S.clipLen) { seek(t); return; }
+    drag = { off: (t >= a && t <= b) ? t - a : S.clipLen / 2 };
+    S.clipStart = Math.max(0, Math.min(AU.dur - S.clipLen, t - drag.off));
+  });
+  clipCv.addEventListener('pointermove', e => { if (drag) S.clipStart = Math.max(0, Math.min(AU.dur - S.clipLen, tAt(e) - drag.off)); });
+  const end = () => { if (!drag) return; drag = null; save(); if (AU.playing) seek(clipRange()[0]); else AU.offset = clipRange()[0]; };
+  clipCv.addEventListener('pointerup', end); clipCv.addEventListener('pointercancel', end);
+})();
+
+/* ====================== IMPORT PAR LIEN ====================== */
+let importing = false;
+async function importUrl(url) {
+  const msg = t => { $('#impMsg').textContent = t; };
+  if (!url) { msg('Colle un lien d\'abord.'); return; }
+  if (/spotify\.com|spotify:/.test(url)) { msg('Spotify protège ses sons (DRM) : impossible de les récupérer. Colle plutôt le lien YouTube ou SoundCloud du même son.'); return; }
+  if (!TAURI) { msg('L\'import par lien marche seulement dans l\'app PC.'); return; }
+  importing = true; $('#impGo').disabled = true; msg('Téléchargement en cours… (la 1re fois, WAVR installe son outil : ~30 s)');
+  try {
+    const r = await TAURI.invoke('download_audio', { url });
+    msg('Chargement…');
+    const b64 = await TAURI.invoke('read_file_b64', { path: r.path });
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    $('#imp').classList.add('hidden'); $('#impUrl').value = '';
+    await loadFile(new File([u8], r.name));
+  } catch (e) { msg(String(e)); }
+  finally { importing = false; $('#impGo').disabled = false; }
 }
 
 /* ====================== EXPORT MP4 ====================== */
@@ -652,8 +735,7 @@ async function exportVideo() {
   if (!window.VideoEncoder) { alert('Cet appareil ne supporte pas l\'encodage vidéo (WebCodecs).'); return; }
   stop();
   const fps = S.fps, [W, H] = dims(S.res);
-  const t0 = Math.min(Math.max(0, S.clipStart || 0), AU.dur - 0.5);
-  const t1 = S.clipEnd > t0 + 0.5 ? Math.min(S.clipEnd, AU.dur) : AU.dur;
+  const [t0, t1] = clipRange();
   const dur = t1 - t0, nFrames = Math.floor(dur * fps);
 
   const vc = await pickVideoCodec(W, H, fps);
@@ -676,6 +758,10 @@ async function exportVideo() {
       const off = new OfflineAudioContext(2, Math.ceil(dur * 48000), 48000);
       const src = off.createBufferSource(); src.buffer = AU.buf; src.connect(off.destination); src.start(0, t0, dur);
       a48 = await off.startRendering();
+      if (S.clipLen) { // petit fondu au début et à la fin du passage
+        const fl = Math.min(Math.floor(0.3 * 48000), a48.length >> 2);
+        for (let c = 0; c < 2; c++) { const d = a48.getChannelData(c), n = d.length; for (let i = 0; i < fl; i++) { const g = i / fl; d[i] *= g; d[n - 1 - i] *= g; } }
+      }
     }
     const target = TAURI
       ? new Mp4Muxer.StreamTarget({ chunked: true, chunkSize: 4 * 1024 * 1024, onData: (data, pos) => {
@@ -764,7 +850,11 @@ function done(title, sub) { $('#shTitle').textContent = title; $('#shBar').style
 $('#shBtn').onclick = () => { if (exporting) cancelExport = true; else sheet.hide(); };
 
 /* ====================== ÉVÉNEMENTS ====================== */
-$('#btnImport').onclick = () => $('#file').click();
+$('#btnImport').onclick = () => { $('#imp').classList.remove('hidden'); $('#impMsg').textContent = TAURI ? '' : 'L\'import par lien marche dans l\'app PC (pas dans l\'aperçu web).'; };
+$('#impFile').onclick = () => { $('#imp').classList.add('hidden'); $('#file').click(); };
+$('#impCancel').onclick = () => { if (!importing) $('#imp').classList.add('hidden'); };
+$('#impGo').onclick = () => importUrl($('#impUrl').value.trim());
+$('#impUrl').onkeydown = e => { if (e.key === 'Enter') $('#impGo').click(); };
 $('#presetFile').onchange = e => { const f = e.target.files[0]; if (f) importPresets(f); e.target.value = ''; };
 $('#file').onchange = e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; };
 $('#btnPlay').onclick = () => AU.playing ? stop() : play();

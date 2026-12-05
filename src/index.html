@@ -36,6 +36,11 @@
           <svg viewBox="0 0 24 24"><path d="M12.5 12L4 18V6zM21.5 12L13 18V6z"/></svg>
         </button>
       </div>
+      <div class="clip hidden" id="clip">
+        <div class="clip-head"><span>Passage</span><div class="chips mini" id="clipChips"></div></div>
+        <canvas id="clipCv"></canvas>
+        <div class="clip-t" id="clipT"></div>
+      </div>
     </div>
   </main>
 
@@ -61,6 +66,16 @@
   </div>
 </div>
 
+<div id="imp" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="sheet-title">Ajouter un son</div>
+    <button id="impFile" class="btn-primary">Fichier sur l'appareil</button>
+    <div class="or">ou colle un lien</div>
+    <input id="impUrl" class="dlg-input" type="url" placeholder="Lien YouTube ou SoundCloud">
+    <div class="sheet-sub" id="impMsg"></div>
+    <div class="dlg-btns"><button id="impCancel" class="btn-secondary">Annuler</button><button id="impGo" class="btn-primary">Ajouter</button></div>
+  </div>
+</div>
 <div id="dlg" class="sheet hidden">
   <div class="sheet-card">
     <div class="sheet-title" id="dlgTitle"></div>
