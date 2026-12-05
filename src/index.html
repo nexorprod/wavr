@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>WAVR</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main class="stage">
+    <canvas id="ambient" width="48" height="48"></canvas>
+    <div class="canvas-wrap" id="wrap">
+      <canvas id="preview"></canvas>
+    </div>
+
+    <div class="player">
+      <div class="meta">
+        <div class="meta-text">
+          <div id="pTitle" class="p-title">Aucun son</div>
+          <div id="pArtist" class="p-artist">Importe une musique pour commencer</div>
+        </div>
+        <button id="btnImport" class="pill">Importer</button>
+      </div>
+      <input type="range" id="scrub" class="scrub" min="0" max="1000" value="0" step="1">
+      <div class="times"><span id="tCur">0:00</span><span id="tDur">-0:00</span></div>
+      <div class="transport">
+        <button id="btnBack" class="tbtn" aria-label="Reculer de 10 s">
+          <svg viewBox="0 0 24 24"><path d="M11.5 12l8.5 6V6zM2.5 12l8.5 6V6z"/></svg>
+        </button>
+        <button id="btnPlay" class="tbtn big" aria-label="Lecture">
+          <svg id="icoPlay" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+          <svg id="icoPause" viewBox="0 0 24 24" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <button id="btnFwd" class="tbtn" aria-label="Avancer de 10 s">
+          <svg viewBox="0 0 24 24"><path d="M12.5 12L4 18V6zM21.5 12L13 18V6z"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel">
+    <h1 class="large-title">WAVR</h1>
+    <div class="seg" id="modeSeg">
+      <button data-mode="simple">Simple</button>
+      <button data-mode="adv">Avancé</button>
+    </div>
+    <div id="settings"></div>
+    <div class="export-bar">
+      <button id="btnExport" class="btn-primary">Exporter en MP4</button>
+    </div>
+  </aside>
+</div>
+
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="sheet-title" id="shTitle">Export en cours</div>
+    <div class="progress"><div id="shBar"></div></div>
+    <div class="sheet-sub" id="shSub">Préparation…</div>
+    <button id="shBtn" class="btn-secondary">Annuler</button>
+  </div>
+</div>
+
+<div id="dlg" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="sheet-title" id="dlgTitle"></div>
+    <div class="sheet-sub" id="dlgSub"></div>
+    <input id="dlgInput" class="dlg-input" type="text" maxlength="40" placeholder="Ex : Story violette">
+    <div class="dlg-btns"><button id="dlgCancel" class="btn-secondary">Annuler</button><button id="dlgOk" class="btn-primary">OK</button></div>
+  </div>
+</div>
+<input type="file" id="presetFile" accept=".json,application/json" hidden>
+<input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" hidden>
+<script src="mp4-muxer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

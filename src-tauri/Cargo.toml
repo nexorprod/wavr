@@ -1,0 +1,23 @@
+[package]
+name = "wavr"
+version = "0.1.0"
+description = "Générateur de vidéos visualizer"
+edition = "2021"
+
+[lib]
+name = "wavr_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
