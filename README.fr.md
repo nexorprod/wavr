@@ -8,6 +8,8 @@
 
 Waveforms réactives · Fonds animés façon Wrapped · Particules · Export MP4 30/60 fps
 
+<sub>Créé par <b>Nexor</b></sub>
+
 [![Release](https://img.shields.io/github/v/release/nexorprod/wavr?style=flat-square&color=fa2d48&label=t%C3%A9l%C3%A9charger)](https://github.com/nexorprod/wavr/releases/latest)
 ![Plateformes](https://img.shields.io/badge/plateformes-Windows%20%7C%20Android-111?style=flat-square)
 ![Rust](https://img.shields.io/badge/Rust-Tauri%202-b7410e?style=flat-square&logo=rust&logoColor=white)
@@ -27,7 +29,7 @@ Waveforms réactives · Fonds animés façon Wrapped · Particules · Export MP4
 
 | | |
 |---|---|
-| 🎚️ **Waveforms** | Miroir, Barres, Ligne, Vague, Cercle. Couleur, dégradé, taille, position, épaisseur et lueur réglables |
+| 🎚️ **13 visualizers** | Miroir, Barres, Ligne, Vague, Montagne, LED, Cercle, Onde ronde, Blob, Diamant, Hexagone, Triangle, Étoile. Couleur, dégradé, taille, rotation et lueur réglables |
 | 🌀 **Fonds** | *Ondes* (anneaux façon Spotify Wrapped), *Gradient flou* ou *Couleur unie*. 3 couleurs au choix |
 | 🔊 **Réactif au son** | Le fond, la waveform et les particules suivent les basses et l'énergie du morceau |
 | ✨ **Particules** | Jaillissent du centre à chaque basse, avec un fondu d'opacité vers les bords |
@@ -137,4 +139,4 @@ L'import par lien utilise [yt-dlp](https://github.com/yt-dlp/yt-dlp). Utilise-le
 
 ## 📄 Licence
 
-[MIT](LICENSE) © nexorprod
+[MIT](LICENSE) © Nexor ([@nexorprod](https://github.com/nexorprod))

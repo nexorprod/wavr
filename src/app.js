@@ -14,7 +14,7 @@ const DEFAULTS = {
   ringCenter: 'c', ringCount: 5, ringWobble: 0.5, ringSquash: 0.35, ringBlur: 0.5,
   bgSpeed: 0.5, bgReact: true, bgReactAmt: 0.6, grain: 0.3, vignette: 0.35,
   wfStyle: 'mirror', wfColor: '#ffffff', wfGradient: false, wfColor2: '#ff3d7f',
-  wfWidth: 0.8, wfHeight: 0.22, wfY: 0.5, wfThickness: 8, wfBars: 48, wfGlow: 0.3, wfSmooth: 0.55, wfPulse: true,
+  wfWidth: 0.8, wfHeight: 0.22, wfY: 0.5, wfThickness: 8, wfBars: 48, wfGlow: 0.3, wfSmooth: 0.55, wfPulse: true, wfRotate: 0, wfShapeFill: false,
   partOn: false, partMode: 'radial', partColor: '#ffffff', partCount: 90, partSize: 4, partSpeed: 0.5, partReact: true,
   textOn: true, title: '', artist: '', textColor: '#ffffff', textPos: 'bl',
   fps: 30, res: 1080, clipStart: 0, clipLen: 0, activePreset: '',
@@ -55,7 +55,7 @@ const SCHEMA = [
     { t: 'range', k: 'vignette', l: 'Vignette', min: 0, max: 1, step: 0.05, adv: 1 },
   ]],
   ['Waveform', [
-    { t: 'chips', k: 'wfStyle', opts: [['mirror', 'Miroir'], ['bars', 'Barres'], ['line', 'Ligne'], ['wave', 'Vague'], ['circle', 'Cercle'], ['none', 'Aucune']] },
+    { t: 'chips', k: 'wfStyle', opts: [['mirror', 'Miroir'], ['bars', 'Barres'], ['line', 'Ligne'], ['wave', 'Vague'], ['mountain', 'Montagne'], ['led', 'LED'], ['circle', 'Cercle'], ['ring', 'Onde ronde'], ['blob', 'Blob'], ['diamond', 'Diamant'], ['hexagon', 'Hexagone'], ['triangle', 'Triangle'], ['star', 'Étoile'], ['none', 'Aucune']] },
     { t: 'color', k: 'wfColor', l: 'Couleur' },
     { t: 'toggle', k: 'wfGradient', l: 'Dégradé', adv: 1 },
     { t: 'color', k: 'wfColor2', l: 'Couleur 2', adv: 1, show: () => S.wfGradient },
@@ -67,6 +67,8 @@ const SCHEMA = [
     { t: 'range', k: 'wfGlow', l: 'Lueur', min: 0, max: 1, step: 0.05, adv: 1 },
     { t: 'range', k: 'wfSmooth', l: 'Fluidité', min: 0, max: 1, step: 0.05, adv: 1 },
     { t: 'toggle', k: 'wfPulse', l: 'Pulse sur les basses', adv: 1 },
+    { t: 'range', k: 'wfRotate', l: 'Rotation', min: -1, max: 1, step: 0.05, show: () => RADIAL.includes(S.wfStyle) },
+    { t: 'toggle', k: 'wfShapeFill', l: 'Forme remplie', adv: 1, show: () => SHAPES[S.wfStyle] },
   ]],
   ['Particules', [
     { t: 'toggle', k: 'partOn', l: 'Particules' },
@@ -120,7 +122,7 @@ function buildPanel() {
       } else if (it.t === 'mypresets') {
         const c = document.createElement('div'); c.className = 'chips';
         const names = Object.keys(MY);
-        if (!names.length) { c.innerHTML = '<span class="empty">Aucun preset. Règle ton visuel puis appuie sur « Enregistrer ».</span>'; }
+        if (!names.length) { c.innerHTML = '<span class="empty">Aucun preset. Règle ton visuel puis appuie sur « Sauver ».</span>'; }
         for (const name of names) {
           const p = MY[name], b = document.createElement('button');
           b.className = 'chip mine' + (S.activePreset === name ? ' on' : '') + (editPresets ? ' editing' : '');
@@ -136,7 +138,7 @@ function buildPanel() {
         r.appendChild(c);
       } else if (it.t === 'mpactions') {
         r.classList.add('actions');
-        r.innerHTML = `<button data-a="save">Enregistrer</button><button data-a="edit">${editPresets ? 'Terminé' : 'Supprimer…'}</button><button data-a="exp">Exporter</button><button data-a="imp">Importer</button>`;
+        r.innerHTML = `<button data-a="save">Sauver</button><button data-a="edit">${editPresets ? 'Terminé' : 'Supprimer'}</button><button data-a="exp">Exporter</button><button data-a="imp">Importer</button>`;
         r.querySelector('[data-a=save]').onclick = () => askDialog('Nom du preset', S.activePreset || '', 'Enregistrer', name => {
           name = (name || '').trim().slice(0, 40); if (!name) return;
           MY[name] = presetFromState(); S.activePreset = name; saveMy(); save(); buildPanel();
@@ -457,7 +459,7 @@ function render(ctx, W, H, A, P, dt) {
     ctx.globalAlpha = 1;
   }
   // ---- waveform
-  if (S.wfStyle !== 'none') drawWave(ctx, W, H, u, s, A);
+  if (S.wfStyle !== 'none') drawWave(ctx, W, H, u, s, A, P, dt);
   // ---- texte
   if (S.textOn && (S.title || S.artist)) {
     const ts = 58 * s, as = 40 * s, m = 84 * s;
@@ -523,10 +525,34 @@ function drawRings(ctx, W, H, u, A, P, react) {
   ctx.restore();
 }
 
-function drawWave(ctx, W, H, u, s, A) {
+const SHAPES = { diamond: { n: 4, sy: 1.35 }, hexagon: { n: 6 }, triangle: { n: 3 }, star: { n: 5, inner: 0.5 } };
+const RADIAL = ['circle', 'ring', 'blob', 'diamond', 'hexagon', 'triangle', 'star'];
+// sommets d'une forme (pointe vers le haut), éventuellement en étoile
+function shapeVerts(sh, cx, cy, R, rot) {
+  const v = [], k = sh.inner ? sh.n * 2 : sh.n;
+  for (let i = 0; i < k; i++) {
+    const r = sh.inner && i % 2 ? R * sh.inner : R, a = -Math.PI / 2 + rot + i / k * Math.PI * 2;
+    v.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * (sh.sy || 1)]);
+  }
+  return v;
+}
+// M points répartis régulièrement sur le contour
+function samplePerimeter(v, M) {
+  const seg = v.map((p, i) => { const q = v[(i + 1) % v.length]; return [p, q, Math.hypot(q[0] - p[0], q[1] - p[1])]; });
+  const L = seg.reduce((a, s) => a + s[2], 0), out = []; let si = 0, acc = 0;
+  for (let i = 0; i < M; i++) {
+    const d = i / M * L; while (acc + seg[si][2] < d && si < seg.length - 1) { acc += seg[si][2]; si++; }
+    const [p, q, l] = seg[si], t = l ? (d - acc) / l : 0; out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  }
+  return out;
+}
+const symBand = (bands, i, M) => bands[i < M / 2 ? i : M - 1 - i]; // symétrique gauche / droite
+
+function drawWave(ctx, W, H, u, s, A, P, dt) {
+  P.rot = (P.rot || 0) + (dt || 0) * S.wfRotate * 1.2 * (1 + (S.wfPulse ? A.kick * 3 : 0));
   const nb = Math.round(S.wfBars), bands = A.bands;
   const zoom = S.wfPulse ? 1 + A.kick * 0.12 + A.bass * 0.04 : 1;
-  const cy = S.wfY * H, maxH = S.wfHeight * H * zoom, totW = S.wfWidth * W * (S.wfStyle === 'circle' ? 1 : zoom), x0 = (W - totW) / 2;
+  const cy = S.wfY * H, maxH = S.wfHeight * H * zoom, totW = S.wfWidth * W * (RADIAL.includes(S.wfStyle) ? 1 : zoom), x0 = (W - totW) / 2;
   let fill = S.wfColor;
   if (S.wfGradient) { const g = ctx.createLinearGradient(x0, 0, x0 + totW, 0); g.addColorStop(0, S.wfColor); g.addColorStop(1, S.wfColor2); fill = g; }
   ctx.fillStyle = fill; ctx.strokeStyle = fill;
@@ -572,13 +598,73 @@ function drawWave(ctx, W, H, u, s, A) {
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const bi = i < half ? i : n - 1 - i, v = bands[bi];
-      const a = -Math.PI / 2 + (i + 0.5) / n * Math.PI * 2, len = 4 * s + v * S.wfHeight * u * 0.9;
+      const a = -Math.PI / 2 + P.rot + (i + 0.5) / n * Math.PI * 2, len = 4 * s + v * S.wfHeight * u * 0.9;
       const c = Math.cos(a), sn = Math.sin(a);
       ctx.moveTo(W / 2 + c * R, cy + sn * R); ctx.lineTo(W / 2 + c * (R + len), cy + sn * (R + len));
     }
     ctx.stroke();
     ctx.shadowBlur = 0; ctx.globalAlpha = 0.9; ctx.lineWidth = Math.max(1, 2 * s);
     ctx.beginPath(); ctx.arc(W / 2, cy, R - 10 * s, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  else if (st === 'ring') { // forme d'onde enroulée en cercle
+    const R = S.wfWidth * u * 0.28 * zoom, w = A.wave, n = w.length;
+    ctx.lineWidth = Math.max(1.5, S.wfThickness * s * 0.7); ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const k = i % n, j = k < n / 2 ? k : n - 1 - k, a = -Math.PI / 2 + P.rot + i / n * Math.PI * 2;
+      const r = R + w[j * 2 % n] * S.wfHeight * u * 0.8;
+      i ? ctx.lineTo(W / 2 + Math.cos(a) * r, cy + Math.sin(a) * r) : ctx.moveTo(W / 2 + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.stroke();
+  } else if (st === 'blob') { // forme organique qui gonfle avec le son
+    const R = S.wfWidth * u * 0.26 * zoom, half = Math.max(8, Math.round(nb / 2)), M = half * 2, pts = [];
+    for (let i = 0; i < M; i++) {
+      const a = -Math.PI / 2 + P.rot + i / M * Math.PI * 2, r = R + symBand(bands, i, M) * S.wfHeight * u * 0.7;
+      pts.push([W / 2 + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    for (const [sc, al] of [[1.12, 0.3], [1, 0.95]]) {
+      ctx.globalAlpha = al; ctx.beginPath();
+      const P0 = pts.map(([x, y]) => [W / 2 + (x - W / 2) * sc, cy + (y - cy) * sc]);
+      ctx.moveTo((P0[M - 1][0] + P0[0][0]) / 2, (P0[M - 1][1] + P0[0][1]) / 2);
+      for (let i = 0; i < M; i++) { const a = P0[i], b = P0[(i + 1) % M]; ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if (SHAPES[st]) { // diamant, hexagone, triangle, étoile : barres qui jaillissent du contour
+    const sh = SHAPES[st], R = S.wfWidth * u * 0.3 * zoom, v = shapeVerts(sh, W / 2, cy, R, P.rot);
+    const M = Math.max(24, Math.round(nb) * 2), pts = samplePerimeter(v, M);
+    ctx.lineWidth = Math.max(1.5, S.wfThickness * s * 0.8);
+    ctx.beginPath();
+    for (let i = 0; i < M; i++) {
+      const [x, y] = pts[i], dx = x - W / 2, dy = y - cy, d = Math.hypot(dx, dy) || 1;
+      const len = 3 * s + symBand(bands, i, M) * S.wfHeight * u * 0.8;
+      ctx.moveTo(x, y); ctx.lineTo(x + dx / d * len, y + dy / d * len);
+    }
+    ctx.stroke();
+    ctx.beginPath(); v.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    if (S.wfShapeFill) { ctx.globalAlpha = 0.25 + A.kick * 0.4; ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.lineWidth = Math.max(1.5, 3 * s); ctx.stroke();
+  } else if (st === 'mountain') { // spectre rempli en relief, fondu vers le bas
+    const half = Array.from(bands.subarray(0, Math.max(8, nb / 2))), vals = half.slice().reverse().concat(half), n = vals.length;
+    const g = ctx.createLinearGradient(0, cy - maxH, 0, cy);
+    g.addColorStop(0, S.wfColor); g.addColorStop(1, hexA(S.wfGradient ? S.wfColor2 : S.wfColor, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, cy);
+    let px = x0, py = cy;
+    for (let i = 0; i < n; i++) { const x = x0 + totW * i / (n - 1), y = cy - vals[i] * maxH; ctx.quadraticCurveTo(px, py, (x + px) / 2, (y + py) / 2); px = x; py = y; }
+    ctx.lineTo(x0 + totW, cy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = S.wfColor; ctx.lineWidth = Math.max(1, S.wfThickness * s * 0.4); ctx.beginPath(); px = x0; py = cy - vals[0] * maxH; ctx.moveTo(px, py);
+    for (let i = 1; i < n; i++) { const x = x0 + totW * i / (n - 1), y = cy - vals[i] * maxH; ctx.quadraticCurveTo(px, py, (x + px) / 2, (y + py) / 2); px = x; py = y; }
+    ctx.stroke();
+  } else if (st === 'led') { // colonnes de points façon égaliseur LED
+    const cols = Math.max(8, Math.round(nb / 2)), rows = 14, gap = totW / cols, dot = Math.min(gap, maxH / rows) * 0.62;
+    const vals = Array.from(bands.subarray(0, cols / 2 | 0)).reverse().concat(Array.from(bands.subarray(0, Math.ceil(cols / 2))));
+    for (let c = 0; c < cols; c++) {
+      const lit = vals[c] * rows;
+      for (let r = 0; r < rows; r++) {
+        const on = r < lit, y = cy + maxH / 2 - (r + 0.5) * (maxH / rows), x = x0 + (c + 0.5) * gap;
+        ctx.globalAlpha = on ? 1 : 0.12; ctx.beginPath(); ctx.arc(x, y, dot / 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
   }
   ctx.shadowBlur = 0;
 }

@@ -8,6 +8,8 @@
 
 Audio-reactive waveforms · Wrapped-style animated backgrounds · Particles · MP4 export at 30/60 fps
 
+<sub>Made by <b>Nexor</b></sub>
+
 [![Release](https://img.shields.io/github/v/release/nexorprod/wavr?style=flat-square&color=fa2d48&label=download)](https://github.com/nexorprod/wavr/releases/latest)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Android-111?style=flat-square)
 ![Rust](https://img.shields.io/badge/Rust-Tauri%202-b7410e?style=flat-square&logo=rust&logoColor=white)
@@ -27,7 +29,7 @@ Audio-reactive waveforms · Wrapped-style animated backgrounds · Particles · M
 
 | | |
 |---|---|
-| 🎚️ **Waveforms** | Mirror, Bars, Line, Wave, Circle. Custom color, gradient, size, position, thickness and glow |
+| 🎚️ **13 visualizers** | Mirror, Bars, Line, Wave, Mountain, LED, Circle, Round wave, Blob, Diamond, Hexagon, Triangle, Star. Custom color, gradient, size, rotation and glow |
 | 🌀 **Backgrounds** | *Ripples* (Spotify Wrapped-style rings), *Soft gradient* (moving mesh) or *Solid*. Pick 3 colors |
 | 🔊 **Audio-reactive** | Background, waveform and particles all follow the bass and energy of the track |
 | ✨ **Particles** | Burst from the center on every kick, with an opacity fade toward the edges |
@@ -135,4 +137,4 @@ Link import uses [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only use it with co
 
 ## 📄 License
 
-[MIT](LICENSE) © nexorprod
+[MIT](LICENSE) © Nexor ([@nexorprod](https://github.com/nexorprod))

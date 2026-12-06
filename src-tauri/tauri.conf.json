@@ -23,6 +23,8 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "Nexor",
+    "copyright": "© 2026 Nexor",
     "targets": "all",
     "icon": [
       "icons/32x32.png",

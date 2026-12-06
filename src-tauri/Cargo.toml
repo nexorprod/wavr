@@ -2,6 +2,7 @@
 name = "wavr"
 version = "0.1.0"
 description = "Générateur de vidéos visualizer"
+authors = ["Nexor"]
 edition = "2021"
 
 [lib]

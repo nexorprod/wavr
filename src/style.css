@@ -76,7 +76,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
 input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 
 /* chips */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 14px;border-radius:999px;background:var(--cell2);font-size:15px;font-weight:500;white-space:nowrap}
 .chip.on{background:#fff;color:#000}
@@ -125,7 +125,7 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 .clip{margin-top:18px;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:14px;padding:10px 12px 8px}
 .clip.hidden{display:none}
 .clip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:600}
-.chips.mini{padding:0;gap:6px}
+.chips.mini{padding:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .chips.mini .chip{padding:5px 10px;font-size:13px;background:rgba(255,255,255,.12)}
 .chips.mini .chip.on{background:#fff;color:#000}
 #clipCv{width:100%;height:52px;display:block;margin-top:8px;touch-action:none;cursor:grab}
@@ -133,3 +133,5 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 .or{color:var(--sec);font-size:13px;margin:14px 0 8px}
 #impMsg:empty{display:none}
 #impGo:disabled{opacity:.5}
+.credit{text-align:center;font-size:13px;color:var(--ter);margin:28px 0 -6px;letter-spacing:.2px}
+.credit b{color:var(--sec);font-weight:600}
