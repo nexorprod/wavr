@@ -15,7 +15,7 @@ Waveforms réactives · Fonds animés façon Wrapped · Particules · Export MP4
 ![Rust](https://img.shields.io/badge/Rust-Tauri%202-b7410e?style=flat-square&logo=rust&logoColor=white)
 [![Licence : MIT](https://img.shields.io/badge/licence-MIT-555?style=flat-square)](LICENSE)
 
-[English](README.md) · **Français**
+[English](README.md) · **Français** · [Patch notes](CHANGELOG.md)
 
 <br>
 

@@ -15,7 +15,7 @@ Audio-reactive waveforms · Wrapped-style animated backgrounds · Particles · M
 ![Rust](https://img.shields.io/badge/Rust-Tauri%202-b7410e?style=flat-square&logo=rust&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555?style=flat-square)](LICENSE)
 
-**English** · [Français](README.fr.md)
+**English** · [Français](README.fr.md) · [Patch notes](CHANGELOG.md)
 
 <br>
 

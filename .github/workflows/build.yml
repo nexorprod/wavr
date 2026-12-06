@@ -23,10 +23,14 @@ jobs:
         with: { workspaces: src-tauri }
       - run: npm install
       - run: npx tauri build
+      - name: Notes de version
+        shell: bash
+        run: awk '/^## v/{n++} n==1' CHANGELOG.md > release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: WAVR build ${{ github.run_number }}
+          body_path: release-notes.md
           make_latest: true
           files: src-tauri/target/release/bundle/nsis/*.exe
 
@@ -52,9 +56,13 @@ jobs:
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           npx tauri android build --apk --debug --target aarch64 --target armv7
           cp $(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -1) WAVR-android.apk
+      - name: Notes de version
+        shell: bash
+        run: awk '/^## v/{n++} n==1' CHANGELOG.md > release-notes.md
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: WAVR build ${{ github.run_number }}
+          body_path: release-notes.md
           make_latest: true
           files: WAVR-android.apk
