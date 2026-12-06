@@ -104,6 +104,21 @@ async fn pick_folder(app: AppHandle) -> Result<Option<String>, String> {
     }
 }
 
+/// Ouvre l'explorateur de fichiers sur la vidéo exportée (PC).
+#[tauri::command]
+fn reveal(path: String) -> Result<(), String> {
+    use std::process::Command;
+    #[cfg(target_os = "windows")]
+    let r = Command::new("explorer").arg(format!("/select,{path}")).spawn();
+    #[cfg(target_os = "macos")]
+    let r = Command::new("open").args(["-R", &path]).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let r = Command::new("xdg-open")
+        .arg(std::path::Path::new(&path).parent().map(|p| p.to_path_buf()).unwrap_or_default())
+        .spawn();
+    r.map(|_| ()).map_err(|e| e.to_string())
+}
+
 /// Chemin libre dans un dossier ("son.mp4" -> "son (2).mp4" si besoin).
 #[tauri::command]
 fn free_path(dir: String, name: String) -> String {
@@ -294,13 +309,15 @@ fn read_file_b64(path: String) -> Result<String, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_sharekit::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(tauri_plugin_sharekit::init());
+    builder
         .invoke_handler(tauri::generate_handler![
             pick_save_path,
             pick_folder,
             free_path,
+            reveal,
             begin_file,
             write_chunk,
             finish_file,

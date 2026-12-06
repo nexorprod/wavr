@@ -17,9 +17,11 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 base64 = "0.22"
-tauri-plugin-sharekit = "0.3"
 
 [profile.release]
 opt-level = 3
 lto = true
 strip = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-sharekit = "0.3"

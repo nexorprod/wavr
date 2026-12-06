@@ -1424,7 +1424,7 @@ async function exportVideo(queue) {
     $('#shBar').style.width = '100%';
     $('#shSub').textContent = TAURI ? (dir ? dir : lastPaths[0]) : lastPaths.join('\n');
     $('#shBtn').textContent = 'OK';
-    if (TAURI && lastPaths.length) $('#shShare').classList.remove('hidden');
+    if (TAURI && lastPaths.length) { $('#shShare').textContent = IS_ANDROID ? 'Partager' : 'Afficher dans le dossier'; $('#shShare').classList.remove('hidden'); }
   } catch (e) {
     window.__lastExport = { ok: false, err: String(e) };
     if (String(e).includes('cancel')) sheet.hide();
@@ -1437,6 +1437,7 @@ async function exportVideo(queue) {
 async function shareLast() {
   const p = lastPaths[lastPaths.length - 1]; if (!p) return;
   try {
+    if (!IS_ANDROID) { await TAURI.invoke('reveal', { path: p }); return; }
     await TAURI.invoke('plugin:sharekit|share_file', { url: IS_ANDROID ? 'file://' + p : p, mimeType: p.endsWith('.webm') ? 'video/webm' : 'video/mp4', title: S.title || 'WAVR' });
   } catch (e) { $('#shSub').textContent = 'Partage impossible : ' + e; }
 }

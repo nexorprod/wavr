@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile-share",
+  "description": "Partage natif sur Android",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": ["sharekit:default"]
+}
