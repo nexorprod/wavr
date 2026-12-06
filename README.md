@@ -1,30 +1,138 @@
-# Wavr — vidéos visualizer pour tes sons
+<div align="center">
 
-App Rust (Tauri 2) pour **Windows** et **Android**.
-Waveform, fond gradient animé façon Wrapped, particules, réaction au son, export **MP4 30/60 fps**.
+<img src="app-icon.png" width="112" alt="WAVR icon">
 
-## Le plus simple : laisser GitHub compiler pour toi
-1. Crée un dépôt sur github.com et envoie-y ce dossier (GitHub Desktop marche très bien).
-2. Onglet **Actions** → **Build Wavr** → attends ~15 min.
-3. En bas de la page du build : télécharge **Wavr-Windows** (installateur .exe) et **Wavr-Android** (.apk à installer sur ton tel).
+# WAVR
 
-## Compiler sur ton PC (Windows)
-À installer une seule fois :
-- Rust : https://rustup.rs
-- Node.js (LTS) : https://nodejs.org
-- "Build Tools for Visual Studio" avec l'option **Développement Desktop en C++**
+**Turn any track into a clean, shareable music visualizer video. On desktop and mobile.**
 
-Ou double-clique sur `installer-outils.bat` (installe tout d'un coup), puis redémarre le PC.
+Audio-reactive waveforms · Wrapped-style animated backgrounds · Particles · MP4 export at 30/60 fps
 
-Ensuite :
-- `lancer-pc.bat` → ouvre l'app pour la tester
-- `creer-installateur-pc.bat` → crée l'installateur .exe
+[![Release](https://img.shields.io/github/v/release/nexorprod/wavr?style=flat-square&color=fa2d48&label=download)](https://github.com/nexorprod/wavr/releases/latest)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Android-111?style=flat-square)
+![Rust](https://img.shields.io/badge/Rust-Tauri%202-b7410e?style=flat-square&logo=rust&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555?style=flat-square)](LICENSE)
 
-## Organisation du code
-- `src/` : l'interface et le moteur de rendu (HTML / CSS / JS)
-  - `app.js` : waveform, fond, particules, analyse du son (FFT), export MP4
-- `src-tauri/` : la partie Rust (fenêtre de l'app + écriture du fichier vidéo)
+**English** · [Français](README.fr.md)
 
-## Où vont les vidéos ?
-- PC : là où tu choisis dans la fenêtre "Enregistrer sous".
-- Android : dossier `Movies/Wavr` (ou `Download/Wavr`).
+<br>
+
+<img src="docs/screenshot-desktop.png" width="74%" alt="WAVR on desktop">&nbsp;&nbsp;<img src="docs/demo.gif" width="22%" alt="Exported video">
+
+</div>
+
+---
+
+## ✦ Features
+
+| | |
+|---|---|
+| 🎚️ **Waveforms** | Mirror, Bars, Line, Wave, Circle. Custom color, gradient, size, position, thickness and glow |
+| 🌀 **Backgrounds** | *Ripples* (Spotify Wrapped-style rings), *Soft gradient* (moving mesh) or *Solid*. Pick 3 colors |
+| 🔊 **Audio-reactive** | Background, waveform and particles all follow the bass and energy of the track |
+| ✨ **Particles** | Burst from the center on every kick, with an opacity fade toward the edges |
+| ✂️ **Clip picker** | Choose a 15 / 30 / 60 / 90 s section like on Instagram stories. WAVR auto-picks the most intense part |
+| 🔗 **Import from links** | Paste a YouTube or SoundCloud link (desktop) |
+| 💾 **Presets** | 8 built-in looks, plus save, load, delete, export and import your own |
+| 🎬 **MP4 export** | H.264 + AAC, 30 or 60 fps, 720p / 1080p, in 9:16, 1:1 or 16:9 |
+| 📱 **iOS-inspired UI** | Simple mode for quick results, Advanced mode for full control |
+
+## ⬇️ Download
+
+Grab the latest build from **[Releases](https://github.com/nexorprod/wavr/releases/latest)**:
+
+| Platform | File | How to install |
+|---|---|---|
+| **Windows** 10 / 11 | `Wavr_x.x.x_x64-setup.exe` | Run the installer |
+| **Android** 8+ | `WAVR-android.apk` | Open the file on your phone and allow *install from unknown sources* |
+
+> iOS and macOS builds are not available yet (they require Apple developer signing).
+
+## 🚀 Quick start
+
+1. **Import** a track: a local file (MP3, WAV, M4A, FLAC, OGG) or a YouTube / SoundCloud link.
+2. Pick a **preset**, then tweak colors, waveform and background.
+3. Choose a **clip** (or keep the whole track).
+4. Select **format**, **fps** and **resolution**.
+5. Hit **Export to MP4**.
+
+<div align="center">
+<img src="docs/screenshot-mobile.png" width="260" alt="WAVR on mobile">
+</div>
+
+## 🛠️ Build from source
+
+### Requirements
+- [Rust](https://rustup.rs) (stable)
+- [Node.js](https://nodejs.org) 20+
+- **Windows:** Visual Studio Build Tools with *Desktop development with C++*
+- **Android:** Android Studio (SDK + NDK) and Java 17
+
+> On Windows, `installer-outils.bat` installs everything in one go.
+
+### Commands
+
+```bash
+npm install
+
+npm run dev                 # run the desktop app
+npm run build               # build the desktop installer
+
+npx tauri android init      # first time only
+npm run android             # build the Android APK
+```
+
+### CI
+Every push to `main` builds Windows and Android on GitHub Actions and publishes the files to **Releases** ([`.github/workflows/build.yml`](.github/workflows/build.yml)).
+
+## 🧩 How it works
+
+```
+┌──────────────────────── WebView (src/) ────────────────────────┐
+│  Audio decode → FFT analysis (bands, bass, kick, energy)       │
+│        ↓                                                       │
+│  Canvas 2D renderer (background · particles · waveform · text) │
+│        ↓                                                       │
+│  WebCodecs (H.264 / AAC) → mp4-muxer → MP4 byte stream         │
+└───────────────────────────────┬────────────────────────────────┘
+                                │ Tauri IPC
+┌──────────────────────── Rust (src-tauri/) ──────────────────────┐
+│  Save dialog · streamed file writing · yt-dlp link import       │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+- The **live preview and the export use the same renderer**, so what you see is exactly what you get.
+- Export is **offline and frame-accurate**: each frame is rendered at a fixed time step, not in real time. A 60 fps video is always smooth, even on a slow machine.
+- The video is **streamed to disk** in 4 MB chunks, so long tracks don't fill up memory, even on phones.
+
+### Project structure
+
+```
+wavr/
+├── src/                  # UI + rendering engine
+│   ├── index.html
+│   ├── style.css         # iOS-inspired design
+│   ├── app.js            # analysis, renderer, presets, clip picker, export
+│   └── mp4-muxer.js      # MP4 container (vendored)
+├── src-tauri/            # Rust app
+│   ├── src/lib.rs        # file saving, link import
+│   └── tauri.conf.json
+├── docs/                 # README images
+└── .github/workflows/    # automated builds
+```
+
+## 🗺️ Roadmap
+
+- [ ] Cover art / image overlay
+- [ ] Link import on Android
+- [ ] Lyrics and captions
+- [ ] Lightweight signed Android release
+- [ ] macOS and iOS builds
+
+## ⚖️ Legal
+
+Link import uses [yt-dlp](https://github.com/yt-dlp/yt-dlp). Only use it with content you own or have the rights to. Spotify is not supported, because its audio is DRM-protected.
+
+## 📄 License
+
+[MIT](LICENSE) © nexorprod
