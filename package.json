@@ -12,6 +12,7 @@
     "@tauri-apps/cli": "^2"
   },
   "dependencies": {
-    "mp4-muxer": "^5"
+    "mp4-muxer": "^5",
+    "webm-muxer": "^5.1.4"
   }
 }

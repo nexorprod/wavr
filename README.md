@@ -37,6 +37,19 @@ Audio-reactive waveforms · Wrapped-style animated backgrounds · Particles · M
 | 🔗 **Import from links** | Paste a YouTube or SoundCloud link (desktop) |
 | 💾 **Presets** | 8 built-in looks, plus save, load, delete, export and import your own |
 | 🎬 **MP4 export** | H.264 + AAC, 30 or 60 fps, 720p / 1080p, in 9:16, 1:1 or 16:9 |
+| 🖼️ **Cover art** | Your cover in the center (round, square, diamond, hexagon), pulsing on the bass or spinning like a vinyl. Optional auto colors from the cover |
+| 💥 **Drop effects** | Zoom, shake, flash, glitch and RGB split, triggered only by big bass hits |
+| 🎞️ **Filters** | VHS, Film, Cinema bars, Kaleidoscope |
+| 🌌 **More layers** | Second visualizer, hyperspace starfield, your own image or video as background |
+| 🔁 **Seamless loops** | The end blends into the start (length, crossfade and curve adjustable). Great for Spotify Canvas |
+| 🎬 **Intro / outro** | Animated title (fade, slide, typewriter) and fade to black |
+| ⏱️ **Progress bar** | Player-style bar with timestamps |
+| 🧊 **Transparent export** | WebM with alpha channel, ready for After Effects, Premiere or DaVinci |
+| 📦 **Batch export** | All 3 formats at once, and a queue for several tracks |
+| 📲 **TikTok / Reels guides** | Shows the zones covered by the app UI (preview only) |
+| 💾 **Projects** | Save the track, clip and all settings to a `.wavr` file |
+| ↩️ **Undo / redo** | Ctrl+Z / Ctrl+Y on every setting, plus a 🎲 *Surprise me* button |
+| 📤 **Share** | Native share sheet on Android and Windows right after export |
 | 📱 **iOS-inspired UI** | Simple mode for quick results, Advanced mode for full control |
 
 ## ⬇️ Download
@@ -125,9 +138,9 @@ wavr/
 
 ## 🗺️ Roadmap
 
-- [ ] Cover art / image overlay
+- [x] Cover art, filters, loops, transparent export
 - [ ] Link import on Android
-- [ ] Lyrics and captions
+- [ ] Synced lyrics (.lrc)
 - [ ] Lightweight signed Android release
 - [ ] macOS and iOS builds
 

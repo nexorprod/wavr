@@ -17,8 +17,15 @@ async fn pick_save_path(
     suggested: String,
     kind: Option<String>,
 ) -> Result<Option<String>, String> {
-    let is_json = kind.as_deref() == Some("json");
-    let (filter_name, ext) = if is_json { ("Presets WAVR", "json") } else { ("Vidéo MP4", "mp4") };
+    let k = kind.unwrap_or_default();
+    let is_json = k == "json" || k == "wavr";
+    let _ = is_json;
+    let (filter_name, ext) = match k.as_str() {
+        "json" => ("Presets WAVR", "json"),
+        "wavr" => ("Projet WAVR", "wavr"),
+        "webm" => ("Vidéo WebM (transparente)", "webm"),
+        _ => ("Vidéo MP4", "mp4"),
+    };
     #[cfg(desktop)]
     {
         use tauri_plugin_dialog::DialogExt;
@@ -66,8 +73,44 @@ async fn pick_save_path(
     }
 }
 
+/// Choisit un dossier (export de plusieurs vidéos d'un coup).
+#[tauri::command]
+async fn pick_folder(app: AppHandle) -> Result<Option<String>, String> {
+    #[cfg(desktop)]
+    {
+        use tauri_plugin_dialog::DialogExt;
+        return match app.dialog().file().blocking_pick_folder() {
+            Some(p) => Ok(Some(p.into_path().map_err(|e| e.to_string())?.to_string_lossy().into_owned())),
+            None => Ok(None),
+        };
+    }
+    #[cfg(mobile)]
+    {
+        use tauri::Manager;
+        let mut dirs = vec![
+            PathBuf::from("/storage/emulated/0/Movies/Wavr"),
+            PathBuf::from("/storage/emulated/0/Download/Wavr"),
+        ];
+        if let Ok(d) = app.path().app_data_dir() {
+            dirs.push(d.join("videos"));
+        }
+        for dir in dirs {
+            if fs::create_dir_all(&dir).is_ok() && fs::write(dir.join(".wavr-test"), b"").is_ok() {
+                let _ = fs::remove_file(dir.join(".wavr-test"));
+                return Ok(Some(dir.to_string_lossy().into_owned()));
+            }
+        }
+        Err("Impossible de trouver un dossier où enregistrer".into())
+    }
+}
+
+/// Chemin libre dans un dossier ("son.mp4" -> "son (2).mp4" si besoin).
+#[tauri::command]
+fn free_path(dir: String, name: String) -> String {
+    unique_path(&PathBuf::from(dir), &name).to_string_lossy().into_owned()
+}
+
 /// Évite d'écraser une vidéo existante : "son.mp4" -> "son (2).mp4"
-#[allow(dead_code)]
 fn unique_path(dir: &PathBuf, name: &str) -> PathBuf {
     let first = dir.join(name);
     if !first.exists() {
@@ -253,8 +296,11 @@ fn read_file_b64(path: String) -> Result<String, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_sharekit::init())
         .invoke_handler(tauri::generate_handler![
             pick_save_path,
+            pick_folder,
+            free_path,
             begin_file,
             write_chunk,
             finish_file,

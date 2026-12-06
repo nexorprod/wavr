@@ -37,7 +37,7 @@
         </button>
       </div>
       <div class="clip hidden" id="clip">
-        <div class="clip-head"><span>Passage</span><div class="chips mini" id="clipChips"></div></div>
+        <div class="clip-head"><span id="clipLabel">Passage</span><div class="chips mini" id="clipChips"></div></div>
         <canvas id="clipCv"></canvas>
         <div class="clip-t" id="clipT"></div>
       </div>
@@ -45,7 +45,7 @@
   </main>
 
   <aside class="panel" id="panel">
-    <h1 class="large-title">WAVR</h1>
+    <div class="title-row"><h1 class="large-title">WAVR</h1><div class="hist"><button id="btnUndo" title="Annuler (Ctrl+Z)" aria-label="Annuler"><svg viewBox="0 0 24 24"><path d="M9 7H15a5 5 0 0 1 0 10h-4v-2h4a3 3 0 0 0 0-6H9v3L4 8l5-4z"/></svg></button><button id="btnRedo" title="Refaire (Ctrl+Y)" aria-label="Refaire"><svg viewBox="0 0 24 24"><path d="M15 7H9a5 5 0 0 0 0 10h4v-2H9a3 3 0 0 1 0-6h6v3l5-4-5-4z"/></svg></button></div></div>
     <div class="seg" id="modeSeg">
       <button data-mode="simple">Simple</button>
       <button data-mode="adv">Avancé</button>
@@ -63,6 +63,7 @@
     <div class="sheet-title" id="shTitle">Export en cours</div>
     <div class="progress"><div id="shBar"></div></div>
     <div class="sheet-sub" id="shSub">Préparation…</div>
+    <button id="shShare" class="btn-primary hidden" style="margin-bottom:10px">Partager</button>
     <button id="shBtn" class="btn-secondary">Annuler</button>
   </div>
 </div>
@@ -86,8 +87,13 @@
   </div>
 </div>
 <input type="file" id="presetFile" accept=".json,application/json" hidden>
+<input type="file" id="coverFile" accept="image/*" hidden>
+<input type="file" id="mediaFile" accept="image/*,video/*" hidden>
+<input type="file" id="projectFile" accept=".wavr,application/json" hidden>
+<input type="file" id="queueFile" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" multiple hidden>
 <input type="file" id="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.aac" hidden>
 <script src="mp4-muxer.js"></script>
+<script src="webm-muxer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

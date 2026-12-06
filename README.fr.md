@@ -37,6 +37,19 @@ Waveforms réactives · Fonds animés façon Wrapped · Particules · Export MP4
 | 🔗 **Import par lien** | Colle un lien YouTube ou SoundCloud (PC) |
 | 💾 **Presets** | 8 looks intégrés, plus enregistrer, charger, supprimer, exporter et importer les tiens |
 | 🎬 **Export MP4** | H.264 + AAC, 30 ou 60 fps, 720p / 1080p, en 9:16, 1:1 ou 16:9 |
+| 🖼️ **Cover** | Ta cover au centre (rond, carré, diamant, hexagone), qui pulse sur les basses ou tourne comme un vinyle. Couleurs auto depuis la cover en option |
+| 💥 **Effets sur les drops** | Zoom, secousse, flash, glitch et décalage RGB, seulement sur les grosses basses |
+| 🎞️ **Filtres** | VHS, Film, Cinéma, Kaléidoscope |
+| 🌌 **Couches en plus** | 2e visualizer, hyperespace, ta propre image ou vidéo en fond |
+| 🔁 **Boucle parfaite** | La fin se fond dans le début (durée, raccord et courbe réglables). Idéal pour un Spotify Canvas |
+| 🎬 **Intro / outro** | Titre animé (fondu, glissé, machine à écrire) et fondu au noir |
+| ⏱️ **Barre de progression** | Façon lecteur, avec le temps |
+| 🧊 **Export transparent** | WebM avec canal alpha, pour After Effects, Premiere ou DaVinci |
+| 📦 **Export en série** | Les 3 formats d'un coup, et une file pour plusieurs sons |
+| 📲 **Repères TikTok / Reels** | Montre les zones cachées par l'interface de l'appli (aperçu seulement) |
+| 💾 **Projets** | Sauvegarde le son, le passage et tous les réglages dans un fichier `.wavr` |
+| ↩️ **Annuler / refaire** | Ctrl+Z / Ctrl+Y sur tous les réglages, plus un bouton 🎲 *Surprends-moi* |
+| 📤 **Partage** | Menu de partage natif sur Android et Windows juste après l'export |
 | 📱 **Interface style iOS** | Mode Simple pour aller vite, mode Avancé pour tout contrôler |
 
 ## ⬇️ Télécharger
@@ -127,9 +140,9 @@ wavr/
 
 ## 🗺️ À venir
 
-- [ ] Ajout d'une cover / image
+- [x] Cover, filtres, boucles, export transparent
 - [ ] Import par lien sur Android
-- [ ] Paroles et sous-titres
+- [ ] Paroles synchronisées (.lrc)
 - [ ] Version Android légère et signée
 - [ ] Versions macOS et iOS
 
